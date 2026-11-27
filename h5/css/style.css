@@ -1,0 +1,139 @@
+/* 《一度电的贵州行程》样式：深夜蓝 + 电光青 + 暖黄，≤5 主色 */
+:root{
+  --bg:#0b1220; --bg2:#101a2e; --ink:#eaf2ff; --muted:#9db1d0;
+  --cyan:#29e6c8; --yellow:#ffb547; --line:rgba(157,177,208,.18);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  background:var(--bg); color:var(--ink);
+  font-family:"Microsoft YaHei","PingFang SC","Segoe UI",system-ui,sans-serif;
+  -webkit-font-smoothing:antialiased;
+}
+#scroller{height:100vh;overflow-y:auto;scroll-snap-type:y proximity}
+.panel{min-height:100vh;scroll-snap-align:start;display:flex;align-items:center;
+  padding:76px 20px 40px;border-bottom:1px solid var(--line)}
+.panel:nth-child(even){background:var(--bg2)}
+.wrap{width:min(1180px,100%);margin:0 auto}
+
+/* 顶栏与导航 */
+#progress{position:fixed;top:0;left:0;height:3px;width:0;background:var(--cyan);z-index:99;transition:width .15s}
+#topbar{position:fixed;top:0;left:0;right:0;z-index:98;display:flex;justify-content:space-between;
+  align-items:center;padding:14px 26px;background:linear-gradient(180deg,rgba(11,18,32,.95),rgba(11,18,32,0))}
+.brand{font-weight:700;letter-spacing:1px}
+.theme{font-size:12px;color:var(--muted)}
+#dots{position:fixed;right:16px;top:50%;transform:translateY(-50%);z-index:98;display:flex;flex-direction:column;gap:14px}
+#dots a{width:10px;height:10px;border-radius:50%;background:var(--line);position:relative;transition:.2s}
+#dots a.active{background:var(--cyan);transform:scale(1.35)}
+#dots a:hover::after{content:attr(data-label);position:absolute;right:20px;top:-6px;white-space:nowrap;
+  font-size:12px;color:var(--ink);background:var(--bg2);padding:3px 10px;border:1px solid var(--line);border-radius:4px}
+
+/* 文字层级 */
+.kicker{font-size:13px;color:var(--cyan);letter-spacing:2px;margin-bottom:22px}
+h1{font-size:clamp(38px,6vw,68px);line-height:1.15;margin-bottom:14px}
+h2{font-size:clamp(26px,3.4vw,40px);margin-bottom:14px}
+.sub-h{font-size:22px;margin:26px 0 14px}
+.hl{color:var(--cyan)}
+.subtitle{font-size:clamp(16px,2vw,22px);color:var(--muted);margin-bottom:40px}
+.lead{color:var(--muted);font-size:15px;line-height:1.8;margin-bottom:22px;max-width:860px}
+.footnote{margin-top:18px;font-size:12px;color:var(--muted);line-height:1.8}
+.footnote.end{margin-top:26px;text-align:center}
+.chart-title{font-size:14px;color:var(--muted);margin:10px 0 6px}
+
+/* 屏1 对撞 */
+.versus{display:flex;align-items:stretch;gap:22px;margin-bottom:30px}
+.v-card{flex:1;background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:28px 26px}
+.v-card.dim{opacity:.75}
+.v-mid{align-self:center;font-size:20px;color:var(--yellow);font-weight:700}
+.big-num{font-size:clamp(52px,7vw,92px);font-weight:800;line-height:1;color:var(--cyan);
+  font-variant-numeric:tabular-nums}
+.v-card.dim .big-num{color:var(--ink)}
+.pct{font-size:.45em;margin-left:4px}
+.v-label{margin-top:14px;font-size:16px}
+.v-period{margin-top:6px;font-size:12px;color:var(--muted)}
+.mini-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.mini{background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:18px}
+.mini b{display:block;font-size:30px;color:var(--yellow);font-variant-numeric:tabular-nums}
+.mini span{display:block;font-size:13px;margin-top:8px;line-height:1.6}
+.mini i{display:block;font-style:normal;font-size:11px;color:var(--muted);margin-top:6px}
+
+/* 图表容器 */
+.chart{width:100%;height:380px}
+.chart.tall{height:520px}
+
+/* 分段按钮 */
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;margin:8px 0}
+.seg-btn{background:transparent;color:var(--muted);border:0;padding:8px 20px;font-size:14px;cursor:pointer}
+.seg-btn.active{background:var(--cyan);color:#06251f;font-weight:700}
+
+/* 屏2 外送条 */
+.export-strip{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:14px}
+.export-strip div{background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.export-strip b{display:block;color:var(--cyan);font-size:22px}
+.export-strip span{font-size:12px;color:var(--muted);line-height:1.6;display:block;margin-top:6px}
+
+/* 屏4 */
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+.fact-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:12px;margin-top:18px}
+.fact{background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:14px 12px;text-align:center}
+.fact b{display:block;font-size:24px;color:var(--yellow);font-variant-numeric:tabular-nums}
+.fact span{display:block;font-size:11px;color:var(--muted);margin-top:8px;line-height:1.5}
+
+/* 屏5 引擎卡 */
+.engine-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.engine{background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:20px}
+.engine .tag{display:inline-block;font-size:12px;color:#06251f;background:var(--cyan);
+  border-radius:4px;padding:2px 10px;font-weight:700}
+.engine .place{font-size:12px;color:var(--muted);margin-left:8px}
+.engine .big{font-size:44px;font-weight:800;color:var(--cyan);margin:14px 0 4px;font-variant-numeric:tabular-nums}
+.engine .cap{font-size:12px;color:var(--muted);min-height:34px;line-height:1.6}
+.engine .chart{height:190px;margin-top:6px}
+.engine .note{font-size:11px;color:var(--muted);line-height:1.7;margin-top:8px}
+.vs-strip{display:flex;align-items:center;justify-content:center;gap:26px;margin-top:24px;
+  background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:16px}
+.vs-strip b{font-size:26px;color:var(--yellow)}
+.vs-strip span{display:block;font-size:12px;color:var(--muted);margin-top:4px}
+.vs-strip .vs{color:var(--muted);font-size:13px}
+
+/* 屏6 */
+.price-line{font-size:13px;color:var(--muted);margin-top:6px}
+.price-line b{color:var(--yellow);font-size:20px}
+.policy-list{list-style:none;margin-top:16px;display:grid;grid-template-columns:1fr 1fr;gap:8px 22px}
+.policy-list li{font-size:13px;color:var(--muted);padding-left:16px;position:relative;line-height:1.7}
+.policy-list li::before{content:"▸";color:var(--cyan);position:absolute;left:0}
+.sugg-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.sugg{background:var(--bg2);border:1px solid var(--line);border-left:3px solid var(--cyan);
+  border-radius:10px;padding:16px}
+.sugg b{display:block;font-size:15px;margin-bottom:8px}
+.sugg p{font-size:12px;color:var(--muted);line-height:1.8}
+.src-box{margin-top:26px;border:1px solid var(--line);border-radius:10px;padding:14px 18px;background:var(--bg2)}
+.src-box summary{cursor:pointer;font-size:14px;color:var(--cyan)}
+.src-box ul{margin:14px 0 0 18px}
+.src-box li{font-size:12px;color:var(--muted);line-height:1.9}
+.caveat{font-size:12px;color:var(--yellow);line-height:1.9;margin-top:12px}
+
+/* 动效 */
+.panel .wrap{opacity:0;transform:translateY(26px);transition:opacity .7s,transform .7s}
+.panel.inview .wrap{opacity:1;transform:none}
+
+/* 响应式 */
+@media (max-width:960px){
+  .fact-grid{grid-template-columns:repeat(3,1fr)}
+  .grid-2{grid-template-columns:1fr}
+  .engine-grid{grid-template-columns:1fr}
+  .policy-list{grid-template-columns:1fr}
+}
+@media (max-width:640px){
+  #dots{display:none}
+  .theme{display:none}
+  .versus{flex-direction:column}
+  .v-mid{align-self:flex-start}
+  .mini-cards{grid-template-columns:1fr}
+  .export-strip{grid-template-columns:1fr}
+  .fact-grid{grid-template-columns:repeat(2,1fr)}
+  .sugg-grid{grid-template-columns:1fr}
+  .vs-strip{flex-wrap:wrap;gap:14px}
+  .chart{height:320px}
+  .chart.tall{height:460px}
+  #scroller{scroll-snap-type:none}
+}

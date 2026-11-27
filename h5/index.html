@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>一度电的贵州行程 —— 算力正在改写电力账本</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<!-- 顶部进度条与导航 -->
+<div id="progress"></div>
+<header id="topbar">
+  <span class="brand">一度电的贵州行程</span>
+  <span class="theme">赋能新质生产力 · 数绘贵州新发展</span>
+</header>
+<nav id="dots" aria-label="屏导航">
+  <a href="#s1" data-label="封面"></a>
+  <a href="#s2" data-label="电去哪了"></a>
+  <a href="#s3" data-label="加速度"></a>
+  <a href="#s4" data-label="贵安"></a>
+  <a href="#s5" data-label="三引擎"></a>
+  <a href="#s6" data-label="绿电与来源"></a>
+</nav>
+
+<main id="scroller">
+
+  <!-- ============ 屏1 封面 ============ -->
+  <section class="panel" id="s1">
+    <div class="wrap">
+      <p class="kicker">2026（第十二届）贵州高校统计信息可视化大赛 · 动态作品（H5）</p>
+      <h1>一度电的<span class="hl">贵州行程</span></h1>
+      <p class="subtitle">算力，正在改写贵州的电力账本</p>
+
+      <div class="versus">
+        <div class="v-card">
+          <div class="big-num"><span class="count" data-value="41.37" data-decimals="2">0</span><span class="pct">%</span></div>
+          <p class="v-label">贵安新区数据中心用电增速</p>
+          <p class="v-period">2026年1—10月 · 用电 33.67 亿千瓦时</p>
+        </div>
+        <div class="v-mid">VS</div>
+        <div class="v-card dim">
+          <div class="big-num"><span class="count" data-value="3.7" data-decimals="1">0</span><span class="pct">%</span></div>
+          <p class="v-label">全国全社会用电量增速</p>
+          <p class="v-period">2026年1—10月 · 累计 89442 亿千瓦时</p>
+        </div>
+      </div>
+
+      <div class="mini-cards" id="heroCards"></div>
+
+      <p class="footnote">来源：人民网（国家能源局/南方电网）S9；省电力行业协会 S7；国家能源局 S27。向下滚动 ↓</p>
+    </div>
+  </section>
+
+  <!-- ============ 屏2 电去哪了 ============ -->
+  <section class="panel" id="s2">
+    <div class="wrap">
+      <h2>贵州的电，<span class="hl">去了哪里？</span></h2>
+      <p class="lead">近六成进工业，但增长最快的入口已经换成“信息”与“充电”。切换两个时期，看结构如何变化。</p>
+      <div class="seg" id="sankeySeg">
+        <button class="seg-btn active" data-k="y2021">2021 全年</button>
+        <button class="seg-btn" data-k="y2026">2026 上半年</button>
+      </div>
+      <p class="chart-title" id="sankeyTitle"></p>
+      <div class="chart tall" id="sankeyChart"></div>
+      <div class="export-strip">
+        <div><b>664.37 亿千瓦时</b><span>2021年向省外输出电量（全口径 · S18）</span></div>
+        <div><b>约 3300 亿度</b><span>“十四五”累计外送电量（西电东送 · S20）</span></div>
+        <div><b>4183.23 万千瓦</b><span>2026年6月新能源装机（风电+光伏+生物质 · S21）</span></div>
+      </div>
+      <p class="footnote" id="sankeySrc"></p>
+    </div>
+  </section>
+
+  <!-- ============ 屏3 加速度 ============ -->
+  <section class="panel" id="s3">
+    <div class="wrap">
+      <h2>一条少见的曲线：<span class="hl">互联网用电“加速度”</span></h2>
+      <p class="lead">从2024年全年的 32.58%，到2026年6月的 153.17%——互联网数据服务用电增速持续加速，这不是某个项目的脉冲，而是一条结构性曲线。</p>
+      <div class="chart" id="internetChart"></div>
+      <div class="seg" id="industrySeg">
+        <button class="seg-btn active" data-k="y2025">2025 全年</button>
+        <button class="seg-btn" data-k="y2026h1">2026 上半年</button>
+      </div>
+      <p class="chart-title" id="industryTitle"></p>
+      <div class="chart" id="industryChart"></div>
+      <p class="footnote">来源：S30 / S22 / S8 / S7 / S16 / S17。增速为各期官方发布值，横轴为发布时期（非等距）。</p>
+    </div>
+  </section>
+
+  <!-- ============ 屏4 贵安 ============ -->
+  <section class="panel" id="s4">
+    <div class="wrap">
+      <h2>贵安：一年净增 15 亿度，<span class="hl">七成流向算力</span></h2>
+      <p class="lead">2025年贵安新区用电 52.6 亿千瓦时（+39.89%，增速全省第一）。把净增量拆开，就能看到“东数西算”的分量。</p>
+      <div class="grid-2">
+        <div>
+          <p class="chart-title">2024 → 2025 用电量增量拆解（亿千瓦时）</p>
+          <div class="chart" id="waterfallChart"></div>
+        </div>
+        <div>
+          <p class="chart-title">算力规模跃升（EFLOPS）</p>
+          <div class="chart" id="scaleChart"></div>
+        </div>
+      </div>
+      <div class="fact-grid" id="guianFacts"></div>
+      <p class="footnote">来源：贵阳日报 S25、香港商报 S32、人民网 S23/S24/S8/S7。2024年算力基数由2025年值与增速反推；算力规模各期地域口径见图注。</p>
+    </div>
+  </section>
+
+  <!-- ============ 屏5 三种引擎 ============ -->
+  <section class="panel" id="s5">
+    <div class="wrap">
+      <h2>一度电的三种<span class="hl">增长引擎</span></h2>
+      <p class="lead">算力之外，贵州的电力账本还有资源深加工与绿色出行两条曲线。三张卡片，三种结构。</p>
+      <div class="engine-grid" id="engineGrid"></div>
+      <div class="vs-strip">
+        <div><b>+7.72%</b><span>贵州全社会用电增速（2025）</span></div>
+        <div class="vs">全国 +5.0%</div>
+        <div><b>+95.01%</b><span>贵州互联网数据服务（2025）</span></div>
+        <div class="vs">全国信息传输软件业 +17.0%</div>
+      </div>
+      <p class="footnote">来源：S25 / S33 / S22 / S7 / S27。</p>
+    </div>
+  </section>
+
+  <!-- ============ 屏6 绿电、建议与来源 ============ -->
+  <section class="panel" id="s6">
+    <div class="wrap">
+      <h2>电更多了，也更“绿”、更<span class="hl">“市场”</span>了</h2>
+      <div class="grid-2">
+        <div>
+          <p class="chart-title">绿电交易电量（亿千瓦时）</p>
+          <div class="chart" id="greenChart"></div>
+        </div>
+        <div>
+          <p class="chart-title">市场化交易电量（亿千瓦时）</p>
+          <div class="chart" id="marketChart"></div>
+          <p class="price-line">2024年直接交易电价 <b>0.4062 元/千瓦时</b>（同比 -2.1%）</p>
+        </div>
+      </div>
+      <ul class="policy-list" id="policyList"></ul>
+
+      <h3 class="sub-h">给决策者的三条建议</h3>
+      <div class="sugg-grid" id="suggGrid"></div>
+
+      <details class="src-box">
+        <summary>数据来源与口径说明（点击展开）</summary>
+        <ul id="srcList"></ul>
+        <p class="caveat" id="caveat"></p>
+      </details>
+      <p class="footnote end">《一度电的贵州行程》 · 2026（第十二届）贵州高校统计信息可视化大赛 · 原始数据与完整来源见提交包 data/ 目录</p>
+    </div>
+  </section>
+
+</main>
+
+<script src="js/echarts.min.js"></script>
+<script src="js/data.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>一度电的贵州行程 · 3D 电力沙盘</title>
+<style>
+  :root{
+    --bg:#0b1220; --panel:rgba(16,26,46,.94); --ink:#eaf2ff; --muted:#9db1d0;
+    --cyan:#29e6c8; --yellow:#ffb547; --line:rgba(157,177,208,.22);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--ink);
+    font-family:"Microsoft YaHei","PingFang SC","Segoe UI",system-ui,sans-serif}
+  #app{position:fixed;inset:0}
+  #app canvas{display:block}
+
+  #head{position:absolute;left:26px;top:22px;z-index:5;pointer-events:none}
+  #head h1{font-size:22px;letter-spacing:1px}
+  #head h1 span{color:var(--cyan)}
+  #head p{font-size:12px;color:var(--muted);margin-top:6px}
+  #periodTag{display:inline-block;margin-top:10px;font-size:12px;color:#06251f;
+    background:var(--cyan);border-radius:4px;padding:3px 12px;font-weight:700}
+
+  #views{position:absolute;right:380px;top:22px;z-index:5;display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+  .vbtn{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:6px;
+    padding:6px 12px;font-size:12px;cursor:pointer;transition:.15s}
+  .vbtn:hover{border-color:var(--cyan);color:var(--cyan)}
+  .vbtn.on{background:var(--cyan);color:#06251f;border-color:var(--cyan);font-weight:700}
+
+  #panel{position:absolute;right:18px;top:18px;bottom:150px;width:344px;z-index:6;
+    background:var(--panel);border:1px solid var(--line);border-radius:12px;
+    padding:16px 16px 12px;overflow:auto;backdrop-filter:blur(4px);
+    transition:transform .3s ease, opacity .3s ease}
+  #panel.collapsed{transform:translateX(calc(100% + 30px));opacity:0;pointer-events:none}
+  .panel-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+  .panel-head > span{font-size:14px;color:var(--muted);font-weight:400;letter-spacing:1px}
+  .panel-head .btns{display:flex;gap:6px}
+  .fold-btn{background:none;border:1px solid var(--line);color:var(--muted);border-radius:4px;
+    min-width:22px;height:22px;line-height:20px;padding:0 5px;cursor:pointer;font-size:13px;transition:.15s}
+  .fold-btn:hover{color:var(--cyan);border-color:var(--cyan)}
+  #card.folded{display:none}
+  #panelToggle{position:absolute;right:18px;top:50%;transform:translateY(-50%) translateX(20px);
+    z-index:8;background:var(--panel);border:1px solid var(--line);color:var(--muted);
+    border-radius:8px;padding:12px 7px;font-size:12px;cursor:pointer;letter-spacing:2px;
+    writing-mode:vertical-rl;opacity:0;pointer-events:none;transition:.3s}
+  #panelToggle.show{opacity:1;pointer-events:auto;transform:translateY(-50%) translateX(0)}
+  #panelToggle:hover{color:var(--cyan);border-color:var(--cyan)}
+  #card .name{font-size:20px;font-weight:700;margin-bottom:4px}
+  #card .row{display:flex;justify-content:space-between;gap:10px;font-size:13px;
+    padding:7px 0;border-bottom:1px dashed var(--line)}
+  #card .row b{color:var(--cyan);font-variant-numeric:tabular-nums;text-align:right}
+  #card .note{font-size:12px;color:var(--muted);line-height:1.8;margin-top:10px}
+  #card .src{font-size:11px;color:var(--yellow);line-height:1.7;margin-top:8px}
+  .hint{font-size:12px;color:var(--muted);line-height:1.9}
+
+  #legend{margin-top:16px;padding-top:12px;border-top:1px solid var(--line)}
+  #legend h3{font-size:12px;color:var(--muted);font-weight:400;margin-bottom:8px}
+  .lg{display:flex;align-items:center;gap:8px;font-size:12px;padding:4px 0}
+  .dot{width:10px;height:10px;border-radius:2px;flex:0 0 auto}
+
+  #caveat{margin-top:14px;padding-top:12px;border-top:1px solid var(--line);
+    font-size:11px;color:var(--muted);line-height:1.8}
+
+  /* 左下：逐年二维统计图（3 张） */
+  #charts{position:absolute;left:18px;bottom:132px;z-index:6;width:520px;
+    background:var(--panel);border:1px solid var(--line);border-radius:12px;
+    padding:10px 12px;backdrop-filter:blur(4px);transition:.25s}
+  #charts.min{width:170px}
+  #charts.min .cgrid{display:none}
+  #charts .chead{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+  #charts .chead b{font-size:12px;color:var(--muted);font-weight:400;letter-spacing:1px}
+  #charts .chead button{background:none;border:1px solid var(--line);color:var(--muted);
+    border-radius:4px;font-size:11px;padding:2px 8px;cursor:pointer}
+  #charts .cgrid{display:grid;grid-template-columns:1fr 1fr;gap:4px 10px}
+  #charts .cbox.full{grid-column:span 2}
+  #charts .cbox .chd{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-bottom:2px}
+  #charts canvas{width:100%;height:100px;display:block;cursor:pointer}
+
+  /* 底部时间轴 */
+  #bottom{position:absolute;left:18px;right:380px;bottom:16px;z-index:7;
+    background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 16px}
+  #years{display:flex;justify-content:space-between;gap:4px;margin-bottom:6px}
+  .ybtn{flex:1;background:none;border:1px solid var(--line);color:var(--muted);
+    border-radius:5px;font-size:12px;padding:4px 0;cursor:pointer;transition:.15s}
+  .ybtn:hover{color:var(--ink);border-color:var(--cyan)}
+  .ybtn.on{background:var(--cyan);color:#06251f;border-color:var(--cyan);font-weight:700}
+  .slider-row{display:flex;align-items:center;gap:10px}
+  .slider-row .lab{font-size:11px;color:var(--muted);white-space:nowrap}
+  #time{flex:1;accent-color:var(--cyan)}
+  .tog{display:flex;gap:14px;font-size:12px;color:var(--muted);margin-top:6px;justify-content:flex-end}
+  .tog label{display:flex;align-items:center;gap:5px;cursor:pointer}
+  .tog input{accent-color:var(--cyan)}
+
+  #loading{position:absolute;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;
+    background:var(--bg);font-size:14px;color:var(--muted);transition:opacity .4s}
+  #loading.hide{opacity:0;pointer-events:none}
+
+  #tip{position:absolute;z-index:8;pointer-events:none;background:rgba(6,14,26,.94);
+    border:1px solid var(--line);border-radius:6px;padding:6px 10px;font-size:12px;
+    color:var(--ink);display:none;white-space:nowrap}
+
+  @media (max-width:1280px){
+    #charts{width:470px}
+    #bottom{right:330px}
+  }
+  @media (max-width:1000px){
+    #panel{width:300px;right:12px}
+    #views{right:330px}
+    #charts{display:none}
+    #bottom{right:330px}
+  }
+  @media (max-width:780px){
+    #panel{position:absolute;left:12px;right:12px;top:auto;bottom:112px;width:auto;height:170px}
+    #panel.collapsed{transform:translateY(calc(100% + 24px))}
+    #panelToggle{top:auto;bottom:300px;right:12px;writing-mode:horizontal-tb;padding:6px 10px;
+      transform:translateX(20px)}
+    #panelToggle.show{transform:translateX(0)}
+    #bottom{left:12px;right:12px;bottom:12px}
+    #views{right:12px;top:auto;bottom:296px;left:12px;justify-content:flex-start}
+    #head h1{font-size:17px}
+  }
+</style>
+</head>
+<body>
+<div id="app"></div>
+
+<div id="head">
+  <h1>一度电的<span>贵州行程</span> · 3D 电力沙盘</h1>
+  <p>拖拽旋转 · 滚轮缩放 · 右键平移 · 点击装置看数据 · 点年份切换</p>
+  <span id="periodTag">2021 全年</span>
+</div>
+
+<div id="views">
+  <button class="vbtn on" data-view="iso">等轴测</button>
+  <button class="vbtn" data-view="front">正面</button>
+  <button class="vbtn" data-view="top">俯视</button>
+  <button class="vbtn" data-view="guian">贵安特写</button>
+  <button class="vbtn" data-view="reset">复位</button>
+</div>
+
+<div id="panel">
+  <div class="panel-head">
+    <span>数据卡</span>
+    <div class="btns">
+      <button id="cardFold" class="fold-btn" title="收起 / 展开数据卡">−</button>
+      <button id="panelFold" class="fold-btn" title="收起整个面板">⟩</button>
+    </div>
+  </div>
+  <div id="card">
+    <div class="name">点击场景中的装置</div>
+    <p class="hint">电源（火电/水电/风电/光伏）、工业园、居民区、贵安数据中心、外送变电站均可点击。</p>
+  </div>
+  <div id="legend">
+    <h3>图例</h3>
+    <div class="lg"><i class="dot" style="background:#ff7a8a"></i>火电</div>
+    <div class="lg"><i class="dot" style="background:#4aa8ff"></i>水电</div>
+    <div class="lg"><i class="dot" style="background:#7ee2a8"></i>风电</div>
+    <div class="lg"><i class="dot" style="background:#ffb547"></i>光伏</div>
+    <div class="lg"><i class="dot" style="background:#9d8cff"></i>第二产业（工业园）</div>
+    <div class="lg"><i class="dot" style="background:#4aa8ff"></i>第三产业</div>
+    <div class="lg"><i class="dot" style="background:#c9d6ea"></i>城乡居民</div>
+    <div class="lg"><i class="dot" style="background:#29e6c8"></i>贵安数据中心（算力）</div>
+    <div class="lg"><i class="dot" style="background:#ff9a3c"></i>外送省外</div>
+  </div>
+  <div id="caveat"></div>
+</div>
+
+<div id="charts">
+  <div class="chead"><b>逐年统计（点柱子跳转年份）</b><button id="chartToggle">收起</button></div>
+  <div class="cgrid">
+    <div class="cbox">
+      <div class="chd"><span>全社会用电量</span><em>亿千瓦时</em></div>
+      <canvas id="cvTotal"></canvas>
+    </div>
+    <div class="cbox">
+      <div class="chd"><span>发电装机（火/水/风/光）</span><em>万千瓦</em></div>
+      <canvas id="cvCap"></canvas>
+    </div>
+    <div class="cbox full">
+      <div class="chd"><span>全社会用电量增速</span><em>% · 2023为推算值（橙线）</em></div>
+      <canvas id="cvGrowth"></canvas>
+    </div>
+  </div>
+</div>
+
+<div id="bottom">
+  <div id="years"></div>
+  <div class="slider-row">
+    <span class="lab">2021</span>
+    <input id="time" type="range" min="0" max="5" value="0" step="1">
+    <span class="lab">2026H1</span>
+  </div>
+  <div class="tog">
+    <label><input type="checkbox" id="flow" checked>能量流</label>
+    <label><input type="checkbox" id="labels" checked>标签</label>
+    <label><input type="checkbox" id="autoRot">自动旋转</label>
+    <label><input type="checkbox" id="demo">演示播放</label>
+    <label><input type="checkbox" id="night">夜景</label>
+  </div>
+</div>
+
+<div id="tip"></div>
+<button id="panelToggle" title="展开数据面板">数据卡</button>
+<div id="loading">正在构建 3D 电力沙盘…</div>
+
+<script src="js/three.min.js"></script>
+<script src="js/scene-data.js"></script>
+<script src="js/sandbox.js"></script>
+</body>
+</html>
