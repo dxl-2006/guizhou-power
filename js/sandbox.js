@@ -149,6 +149,14 @@
     g.position.set(x, 0, z); scene.add(g);
     return g;
   }
+  /* 平屋顶女儿墙压顶（建筑细节优化） */
+  function roofRim(g, cx, cz, w, d, y, color) {
+    var t = 0.07, hh = 0.14, m = mat(color || 0x22303f);
+    var a = new THREE.Mesh(new THREE.BoxGeometry(w, hh, t), m); a.position.set(cx, y, cz - d / 2 + t / 2); g.add(a);
+    var b = new THREE.Mesh(new THREE.BoxGeometry(w, hh, t), m); b.position.set(cx, y, cz + d / 2 - t / 2); g.add(b);
+    var c = new THREE.Mesh(new THREE.BoxGeometry(t, hh, d), m); c.position.set(cx - w / 2 + t / 2, y, cz); g.add(c);
+    var e = new THREE.Mesh(new THREE.BoxGeometry(t, hh, d), m); e.position.set(cx + w / 2 - t / 2, y, cz); g.add(e);
+  }
 
   /* ---------------- 轨道控制 ---------------- */
   var ctrl = { theta: Math.PI * 0.30, phi: Math.PI * 0.31, radius: 70,
@@ -214,60 +222,60 @@
 
   /* ---------------- 标签 ---------------- */
   var labelGroup = new THREE.Group(); scene.add(labelGroup);
+  /* 标签画布 1024×256（原 512×128 长文字被裁切）；字号自适应保证完整显示 */
   function makeLabel(text, color, scale) {
     var cv = document.createElement('canvas');
-    cv.width = 512; cv.height = 128;
+    cv.width = 1024; cv.height = 256;
     var sp = new THREE.Sprite(new THREE.SpriteMaterial({
       map: new THREE.CanvasTexture(cv), transparent: true, depthWrite: false, sizeAttenuation: false
     }));
-    var s = scale || 0.17;
+    var s = scale || 0.22;
     sp.scale.set(s, s / 4, 1);
     drawLabel(sp, text, color);
     labelGroup.add(sp);
     return sp;
   }
+  function fitFont(ctx, text, start, min) {
+    var f = start;
+    ctx.font = 'bold ' + f + 'px "Microsoft YaHei","PingFang SC",sans-serif';
+    while (ctx.measureText(text).width > 944 && f > (min || 36)) {
+      f -= 4; ctx.font = 'bold ' + f + 'px "Microsoft YaHei","PingFang SC",sans-serif';
+    }
+    return f;
+  }
   function drawLabel(sp, text, color) {
     var cv = sp.material.map.image, ctx = cv.getContext('2d');
-    ctx.clearRect(0, 0, 512, 128);
-    ctx.font = 'bold 44px "Microsoft YaHei","PingFang SC",sans-serif';
+    ctx.clearRect(0, 0, 1024, 256);
+    fitFont(ctx, text, 88);
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.fillStyle = 'rgba(6,14,26,0.74)';
-    var w = Math.min(500, ctx.measureText(text).width + 40);
-    ctx.fillRect(256 - w / 2, 20, w, 88);
+    // 无底框，仅文字 + 轻阴影保证可读
+    ctx.shadowColor = 'rgba(4,10,20,0.9)'; ctx.shadowBlur = 10; ctx.shadowOffsetY = 2;
     ctx.fillStyle = color || '#eaf2ff';
-    ctx.fillText(text, 256, 66);
+    ctx.fillText(text, 512, 128);
+    ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
     sp.material.map.needsUpdate = true;
   }
   function addLabel(parent, y, text, color) {
-    var sp = makeLabel(text, color, 0.17);
+    var sp = makeLabel(text, color, 0.22);
     sp.position.set(0, y, 0);
     parent.add(sp);
     return sp;
   }
-  /* 年份数据牌：圆角 + 青色描边 + 顶部亮条，做成精致的仪表而非灰块 */
-  function drawBoard(sp, text, color) {
+  /* 年份数据牌：双行（标题行+数值行）圆角仪表，字号自适应，长文本不再裁切 */
+  function drawBoard(sp, head, value, color) {
     var cv = sp.material.map.image, ctx = cv.getContext('2d');
-    ctx.clearRect(0, 0, 512, 128);
-    ctx.font = 'bold 40px "Microsoft YaHei","PingFang SC",sans-serif';
+    ctx.clearRect(0, 0, 1024, 256);
+    var fa = fitFont(ctx, head, 44, 28);
+    var fb = fitFont(ctx, value, 66, 36);
+    // 无底框，仅文字 + 轻阴影保证可读
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    var w = Math.min(492, ctx.measureText(text).width + 56);
-    var x = 256 - w / 2, y = 26, h = 76, r = 16;
-    ctx.beginPath();
-    ctx.moveTo(x + r, y);
-    ctx.arcTo(x + w, y, x + w, y + h, r);
-    ctx.arcTo(x + w, y + h, x, y + h, r);
-    ctx.arcTo(x, y + h, x, y, r);
-    ctx.arcTo(x, y, x + w, y, r);
-    ctx.closePath();
-    ctx.fillStyle = 'rgba(8,16,30,0.80)';
-    ctx.fill();
-    ctx.strokeStyle = 'rgba(41,230,200,0.55)';
-    ctx.lineWidth = 2;
-    ctx.stroke();
-    ctx.fillStyle = 'rgba(41,230,200,0.9)';
-    ctx.fillRect(x + r, y, w - 2 * r, 3);
+    ctx.shadowColor = 'rgba(4,10,20,0.9)'; ctx.shadowBlur = 12; ctx.shadowOffsetY = 2;
+    ctx.font = 'bold ' + fa + 'px "Microsoft YaHei","PingFang SC",sans-serif';
+    ctx.fillStyle = 'rgba(157,177,208,0.95)';
+    ctx.fillText(head, 512, 88);
+    ctx.font = 'bold ' + fb + 'px "Microsoft YaHei","PingFang SC",sans-serif';
     ctx.fillStyle = color || '#eaf2ff';
-    ctx.fillText(text, 256, y + h / 2 + 2);
+    ctx.fillText(value, 512, 170);
     sp.material.map.needsUpdate = true;
   }
 
@@ -307,6 +315,8 @@
     var roof1 = box(6.5, 0.18, 4.7, 0x1f2c42); roof1.position.set(cx, 2.49, cz + 0.6); thermal.group.add(roof1);
     var turbine = box(3.0, 1.8, 3.0, 0x3d5270); turbine.position.set(cx + 4.3, 0.9, cz + 1.8); thermal.group.add(turbine);
     var roof2 = box(3.2, 0.14, 3.2, 0x1f2c42); roof2.position.set(cx + 4.3, 1.87, cz + 1.8); thermal.group.add(roof2);
+    roofRim(thermal.group, cx, cz + 0.6, 6.5, 4.7, 2.62, 0x1a2536);
+    roofRim(thermal.group, cx + 4.3, cz + 1.8, 3.2, 3.2, 1.98, 0x1a2536);
     // 厂房窗带
     for (var wi = 0; wi < 4; wi++) {
       var win = box(0.9, 0.22, 0.05, 0xffd9a8, { emissive: 0x6a4a20, emissiveIntensity: 0.4 });
@@ -359,6 +369,12 @@
         new THREE.MeshBasicMaterial({ color: 0xdfe8f6, transparent: true, opacity: 0.14 }));
       mist.position.set(tx, 5.05, tz);
       thermal.group.add(mist);
+      // 塔顶压顶环 + 二级水汽（细节优化）
+      var rim = new THREE.Mesh(new THREE.TorusGeometry(0.99, 0.05, 6, 22), mat(0x7f93b0));
+      rim.rotation.x = Math.PI / 2; rim.position.set(tx, 4.9, tz); thermal.group.add(rim);
+      var mist2 = new THREE.Mesh(new THREE.SphereGeometry(0.45, 10, 10),
+        new THREE.MeshBasicMaterial({ color: 0xdfe8f6, transparent: true, opacity: 0.10 }));
+      mist2.position.y = 0.55; mist.add(mist2);
     }
     // 烟囱（含顶部航空警示灯 + 监测平台）
     for (var i = 0; i < 2; i++) {
@@ -476,6 +492,7 @@
     house.position.set(cx + 4.9, 0.85, cz); hydro.group.add(house);
     var hroof = box(3.1, 0.16, 5.3, 0x22303f);
     hroof.position.set(cx + 4.9, 1.78, cz); hydro.group.add(hroof);
+    roofRim(hydro.group, cx + 4.9, cz, 3.1, 5.3, 1.9, 0x1c2a38);
     // 厂房检修大门 + 屋顶排风机
     var hdoor = box(0.06, 1.2, 1.4, 0x22303f);
     hdoor.position.set(cx + 3.47, 0.6, cz + 1.4); hydro.group.add(hdoor);
@@ -713,6 +730,11 @@
         tooth.position.set(s[0] - s[2] * 0.33 + r * s[2] * 0.33, s[3] + 0.13, s[1]);
         tooth.rotation.z = 0.3;
         industry.inner.add(tooth);
+        // 锯齿屋顶采光玻璃带（细节优化）
+        var glass = box(s[2] * 0.30, 0.03, s[2] * 0.86, 0x9fd6ff, { emissive: 0x2a6a8a, emissiveIntensity: 0.55, roughness: 0.2, metalness: 0.3 });
+        glass.position.set(s[0] - s[2] * 0.33 + r * s[2] * 0.33, s[3] + 0.24, s[1]);
+        glass.rotation.z = 0.3;
+        industry.inner.add(glass);
       }
       var win = box(s[2] * 0.5, 0.18, 0.05, 0xffe0a3);
       win.position.set(s[0], s[3] * 0.62, s[1] - s[2] * 0.45 - 0.03);
@@ -797,6 +819,10 @@
     flagPole.position.set(-6.6, 1.3, -3.5); industry.inner.add(flagPole);
     var flag = box(0.5, 0.3, 0.02, 0xff5a5a);
     flag.position.set(-6.35, 2.35, -3.5); industry.inner.add(flag);
+    roofRim(industry.inner, -5.8, -2.6, 2.0, 1.6, 1.66, 0x4a3f8a);
+    var ant = cyl(0.02, 0.02, 0.9, 6, 0xc0cfe4); ant.position.set(-6.4, 2.05, -3.0); industry.inner.add(ant);
+    var antTip = new THREE.Mesh(new THREE.SphereGeometry(0.05, 6, 6), basic(0xff6a6a));
+    antTip.position.set(-6.4, 2.52, -3.0); industry.inner.add(antTip);
     var park = box(2.8, 0.04, 1.8, 0x3a4a68); park.position.set(3.0, 0.02, 3.6);
     industry.inner.add(park);
     [0xff7a8a, 0x4aa8ff, 0xffb547].forEach(function (cc, ci) {
@@ -847,6 +873,11 @@
       // 入户门
       var hdoor = box(0.24, 0.42, 0.04, 0x5f7ca8);
       hdoor.position.set(p[0] + 0.24, 0.21, p[1] + d / 2 + 0.02); resident.inner.add(hdoor);
+      // 屋檐出挑 + 入户雨棚（细节优化）
+      var eave = box(w + 0.18, 0.06, d + 0.18, 0x7f8ea6);
+      eave.position.set(p[0], h + 0.02, p[1]); resident.inner.add(eave);
+      var canopy = box(0.34, 0.04, 0.16, 0x8a99b3);
+      canopy.position.set(p[0] + 0.24, 0.46, p[1] + d / 2 + 0.08); resident.inner.add(canopy);
     });
     var wins = new THREE.InstancedMesh(winGeo, winMat, winList.length);
     var m4 = new THREE.Matrix4();
@@ -898,6 +929,17 @@
     var edges = new THREE.LineSegments(new THREE.EdgesGeometry(shellGeo),
       new THREE.LineBasicMaterial({ color: 0x29e6c8, transparent: true, opacity: 0.55 }));
     edges.position.set(0, 1.8, 0); guian.inner.add(edges);
+    // 外壳角柱 + 屋顶压顶 + 入口台阶/防撞柱（细节优化）
+    [[-4.6, -3.3], [4.6, -3.3], [-4.6, 3.3], [4.6, 3.3]].forEach(function (p) {
+      var col = box(0.14, 3.6, 0.14, 0x1e6f66, { emissive: 0x29e6c8, emissiveIntensity: 0.25 });
+      col.position.set(p[0], 1.8, p[1]); guian.inner.add(col);
+    });
+    roofRim(guian.inner, 0, 0, 9.2, 6.6, 3.66, 0x1e6f66);
+    var step1 = box(2.8, 0.06, 0.9, 0x2a3a55); step1.position.set(0, 0.03, 4.5); guian.inner.add(step1);
+    var step2 = box(2.4, 0.06, 0.6, 0x33455f); step2.position.set(0, 0.09, 4.2); guian.inner.add(step2);
+    [-1.6, 1.6].forEach(function (bx) {
+      var bol = cyl(0.05, 0.05, 0.5, 8, 0x5f7ca8); bol.position.set(bx, 0.25, 4.7); guian.inner.add(bol);
+    });
     // 机柜 60
     var inst = new THREE.InstancedMesh(new THREE.BoxGeometry(0.55, 2.7, 0.8),
       mat(0x1e6f66, { emissive: 0x29e6c8, emissiveIntensity: 0.5, roughness: 0.4 }), 60);
@@ -965,8 +1007,8 @@
       ccol.position.set(-1.1 + cp * 2.2, 1.25, 4.2); guian.inner.add(ccol);
     }
     // 园区标识牌
-    var gsign = makeLabel('贵安数据中心', '#7ff3de', 0.20);
-    gsign.position.set(0, 3.1, 3.5); guian.inner.add(gsign);
+    var gsign = makeLabel('贵安数据中心', '#7ff3de', 0.26);
+    gsign.position.set(0, 4.2, 3.5); guian.inner.add(gsign);
     // 脉冲环
     var ring = new THREE.Mesh(new THREE.TorusGeometry(2.6, 0.045, 8, 60),
       new THREE.MeshBasicMaterial({ color: 0x29e6c8, transparent: true, opacity: 0.7 }));
@@ -1088,6 +1130,7 @@
     ctrlBld.position.set(-2.9, 0.89, 1.9); sub.add(ctrlBld);
     var ctrlRoof = box(1.8, 0.1, 1.5, 0x2a3a55);
     ctrlRoof.position.set(-2.9, 1.59, 1.9); sub.add(ctrlRoof);
+    roofRim(sub, -2.9, 1.9, 1.8, 1.5, 1.68, 0x22303f);
     for (var cw = 0; cw < 2; cw++) {
       var cwin = box(0.4, 0.3, 0.05, 0xffe0a3);
       cwin.position.set(-3.2 + cw * 0.6, 1.0, 2.56); sub.add(cwin);
@@ -1128,11 +1171,11 @@
       bld.position.set(-6 + c * 2.4, hgt / 2, -44 + (c % 2) * 2);
       exportGrp.add(bld);
     }
-    var cityTag = makeLabel('广东方向 · 黔电送粤', '#ffcf7a', 0.24);
+    var cityTag = makeLabel('广东方向 · 黔电送粤', '#ffcf7a', 0.30);
     cityTag.position.set(2, 5.4, -44);
     exportGrp.add(cityTag);
-    // 指示牌
-    var sign = makeLabel('外送省外 664.37 亿千瓦时', '#ffcf7a', 0.26);
+    // 指示牌（数值读数据层）
+    var sign = makeLabel('外送省外 ' + fmt(D.exportInfo.value2021, 2) + ' 亿千瓦时', '#ffcf7a', 0.32);
     sign.position.set(2, 13.6, -25);
     exportGrp.add(sign);
     register(sub, { kind: 'export' });
@@ -1211,15 +1254,17 @@
   addFlow(hubB, new THREE.Vector3(2, 10.4, -17), 0xff9a3c, 1.1);
 
   /* ================= 年份数据牌 ================= */
-  var yearBoard = makeLabel('', '#eaf2ff', 0.30);
-  yearBoard.position.set(-2, 11.6, -2);
+  var yearBoard = makeLabel('', '#eaf2ff', 0.36);
+  yearBoard.position.set(-2, 11.8, -2);
   scene.add(yearBoard);
-  drawBoard(yearBoard, '2021 全年 · 全社会用电 1742.75 亿千瓦时', '#eaf2ff');
+  drawBoard(yearBoard, D.frames[0].label + ' · 全社会用电', fmt(D.frames[0].total, 2) + ' 亿千瓦时', '#eaf2ff');
 
   /* ---------------- 映射与更新 ---------------- */
   var state = { idx: 0 };
   function frameAt(i) { return D.frames[Math.round(i)] || D.frames[0]; }
   function sharesAt(i) {
+    var f0 = frameAt(i);
+    if (f0.loadOfficial && f0.load) return f0.load.map(function (l) { return l.share; });
     var A = D.anchors.A, B = D.anchors.B;
     var t = Math.max(0, Math.min(1, (i - A.index) / (B.index - A.index)));
     return [lerp(A.shares[0], B.shares[0], t), lerp(A.shares[1], B.shares[1], t),
@@ -1258,7 +1303,7 @@
     drawLabel(solar.label, '光伏 ' + fmt(c.solar, 0) + ' 万千瓦', '#ffcf7a');
     drawLabel(industry.label, '工业园 ' + fmt(sh[1], 1) + '%', '#c3b6ff');
     drawLabel(resident.label, '居民区 ' + fmt(sh[3], 1) + '%', '#dbe6f7');
-    drawLabel(guian.label, '贵安 · 算力 175.75 EFLOPS', '#7ff3de');
+    drawLabel(guian.label, '贵安 · 算力 ' + fmt(D.guian.eflops, 2) + ' EFLOPS', '#7ff3de');
   }
 
   /* ---------------- 拾取 ---------------- */
@@ -1294,7 +1339,7 @@
           ['全省装机合计', fmt(c.total, 2) + ' 万千瓦'],
           ['火/水/风/光', [c.thermal, c.hydro, c.wind, c.solar].map(function (x) { return fmt(x, 0); }).join(' / ')]
         ],
-        note: (c.windApprox ? '风电为 2022 年末近似值；' : '') + '装机为年末值，四类之和≠总装机（差额为生物质/储能等未单列电源）。',
+        note: (c.windApprox ? '风电为推算值（三重印证：公报差额/2020年末官方值/2022增速反推）；' : '') + '装机为年末值；总装机与四类之和差额为并网储能等（生物质已含火电口径）。',
         src: f.source
       });
     } else if (p.kind === 'export') {
@@ -1302,13 +1347,15 @@
       showCard({
         title: '外送省外 · 特高压走廊',
         rows: [
-          ['2021 年外送电量', fmt(e.value2021, 2) + ' 亿千瓦时'],
+          ['2021 年外送电量', fmt(e.value2021, 2) + ' 亿千瓦时（' + e.note2021 + '）'],
           ['“十四五”累计外送', '约 ' + e.decade + ' 亿度'],
-          ['黔电送粤（2024 年）', '407.3 亿千瓦时'],
+          ['黔电送粤 2023（全年）', fmt(e.qdy2023.value, 1) + ' 亿千瓦时（+' + e.qdy2023.growth + '%）'],
+          ['黔电送粤 2024（截至12-18）', fmt(e.qdy2024.progress, 1) + ' 亿千瓦时'],
+          ['黔电送粤 2024（全年）', fmt(e.qdy2024.full, 1) + ' 亿千瓦时'],
           ['通道', '西电东送 · 黔电送粤（贵州→广东）']
         ],
-        note: '贵州是电力净输出省，用电量≠发电量；外送电量与省内用电分属不同统计口径。',
-        src: 'S18 省能源局；S20 十四五发布会；S29 中国电力报（转引）'
+        note: '贵州是电力净输出省，用电量≠发电量；外送电量与省内用电分属不同统计口径。黔电送粤两口径并列、时点注明。',
+        src: 'S01 省能源局；S07/S33 十四五发布会；S03 省发改委计划报告（2023 黔电送粤）；S31/S32 省能源局（2024 两口径一手）'
       });
     } else if (p.kind === 'load') {
       if (p.key === 'guian') {
@@ -1316,14 +1363,14 @@
         showCard({
           title: '贵安新区 · 算力负荷',
           rows: [
-            ['2025 全社会用电', fmt(g.totalUse, 1) + ' 亿千瓦时（+' + g.growth + '%）'],
+            ['2024→2025 用电', fmt(g.use2024, 2) + ' → ' + fmt(g.totalUse, 1) + ' 亿千瓦时（+' + g.growth + '%）'],
             ['东数西算集群用电', fmt(g.dcUse, 2) + ' 亿千瓦时（+' + g.dcGrowth + '%）'],
             ['占三产用电比重', g.dcShareOfTertiary + '%'],
-            ['大型及以上数据中心', g.centers + ' 个'],
-            ['算力规模', g.eflops + ' EFLOPS（智算>98%）'],
-            ['服务器 / PUE', g.servers + ' 万台+ / ' + g.pue]
+            ['大型及以上数据中心', g.centers + ' 个（投运15个）'],
+            ['算力规模·三时点', g.eflopsSeries.map(function (s) { return s.v + '（' + s.t + '）'; }).join(' → ') + ' EFLOPS'],
+            ['规划机架 / 平均PUE', '超 ' + g.racks + ' 万架 / ' + g.pue]
           ],
-          note: '2025 年贵安用电增速全省第一、连续十年增长；净增约 15 亿千瓦时中约七成来自算力。',
+          note: g.note,
           src: g.source
         });
         return;
@@ -1764,13 +1811,13 @@
       var e3 = 1 - Math.pow(1 - p2, 3);
       boardValue = boardAnim.from + (boardAnim.to - boardAnim.from) * e3;
       if (now - lastBoardDraw > 55) {
-        drawBoard(yearBoard, frameAt(state.idx).label + ' · 全社会用电 ' + fmt(boardValue, 2) + ' 亿千瓦时', '#eaf2ff');
+        drawBoard(yearBoard, frameAt(state.idx).label + ' · 全社会用电', fmt(boardValue, 2) + ' 亿千瓦时', '#eaf2ff');
         lastBoardDraw = now;
       }
       if (p2 >= 1) {
         boardAnim = null;
         boardValue = frameAt(state.idx).total;
-        drawBoard(yearBoard, frameAt(state.idx).label + ' · 全社会用电 ' + fmt(boardValue, 2) + ' 亿千瓦时', '#eaf2ff');
+        drawBoard(yearBoard, frameAt(state.idx).label + ' · 全社会用电', fmt(boardValue, 2) + ' 亿千瓦时', '#eaf2ff');
       }
     }
 
