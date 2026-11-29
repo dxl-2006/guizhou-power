@@ -1401,7 +1401,12 @@
   el.addEventListener('pointerup', function (e) {
     if (ctrl.moved > 6) return;
     var p = pick(e);
-    if (p) buildCard(p);
+    if (p) {
+      buildCard(p);
+      // 面板初始收起时，点装置自动展开
+      panelEl.classList.remove('collapsed');
+      panelToggleBtn.classList.remove('show');
+    }
   });
   el.addEventListener('pointermove', function (e) {
     if (ctrl.drag) { tipEl.style.display = 'none'; return; }
