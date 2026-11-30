@@ -633,7 +633,7 @@
   var solar = { group: new THREE.Group(), inst: null, label: null };
   scene.add(solar.group);
   (function () {
-    var cx = -27, cz = -12;
+    var cx = -34, cz = -15;
     pad(cx, cz, 12, 8, 0xffb547, 0.10);
     fence(cx, cz, 12, 8, 0x6a5220);
     var inst = new THREE.InstancedMesh(new THREE.BoxGeometry(1.55, 0.07, 0.95),
@@ -1624,8 +1624,28 @@
     var box2 = document.getElementById('charts');
     box2.classList.toggle('min');
     this.textContent = box2.classList.contains('min') ? '展开' : '收起';
-    if (!box2.classList.contains('min')) setTimeout(function () { drawCharts(state.idx); }, 30);
+    // 展开有 0.25s 过渡，等宽度稳定后再重绘，否则画布位图会被拉伸（“变胖”）
+    if (!box2.classList.contains('min')) {
+      setTimeout(function () { drawCharts(state.idx); }, 300);
+    }
   });
+
+  /* 面板宽度变化（展开/收起、窗口缩放、响应式断点）时重绘，保证画布位图与 CSS 尺寸一致 */
+  (function () {
+    var box = document.getElementById('charts');
+    if (!box || !window.ResizeObserver) return;
+    var timer = null, lastW = box.clientWidth;
+    var ro = new ResizeObserver(function () {
+      var w = box.clientWidth;
+      if (Math.abs(w - lastW) < 2) return;   // 忽略亚像素抖动
+      lastW = w;
+      clearTimeout(timer);
+      timer = setTimeout(function () {
+        if (!box.classList.contains('min')) drawCharts(state.idx);
+      }, 70);
+    });
+    ro.observe(box);
+  })();
 
   /* ---- 数据卡 / 面板折叠 ---- */
   var cardFoldBtn = document.getElementById('cardFold');
@@ -1697,6 +1717,7 @@
   document.getElementById('demo').addEventListener('change', function (e) {
     if (e.target.checked) {
       if (demoTimer) clearInterval(demoTimer);
+      // 演示播放固定从 2021 年起，按年推进
       demoIdx = 0;
       applyYear(0);
       demoTimer = setInterval(function () {
@@ -1735,7 +1756,17 @@
   });
 
   /* ---------------- 初始化 ---------------- */
-  applyYear(0);
+  // 从序幕带入年份：index3d.html?y=2025 或 window.__SB_YEAR（内嵌沙盘时用）
+  var initIdx = 0;
+  (function () {
+    var m = /[?&]y=([^&]+)/.exec(location.search);
+    var want = window.__SB_YEAR || (m ? decodeURIComponent(m[1]) : null);
+    if (!want) return;
+    for (var i = 0; i < D.frames.length; i++) {
+      if (String(D.frames[i].key) === String(want)) { initIdx = i; break; }
+    }
+  })();
+  applyYear(initIdx);
   goView('iso', true);
   setTimeout(function () { drawCharts(state.idx); }, 120);
 
@@ -1845,4 +1876,12 @@
     ld.classList.add('hide');
     setTimeout(function () { ld.style.display = 'none'; }, 450);
   }, 320);
+
+  /* ---------- 默认开启：自动旋转 + 逐年演示播放 ---------- */
+  (function () {
+    var ar = document.getElementById('autoRot');
+    if (ar && !ar.checked) { ar.checked = true; ar.dispatchEvent(new Event('change')); }
+    var dm = document.getElementById('demo');
+    if (dm && !dm.checked) { dm.checked = true; dm.dispatchEvent(new Event('change')); }
+  })();
 })();
