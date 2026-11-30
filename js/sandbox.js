@@ -1023,6 +1023,7 @@
 
   /* ================= 外送：3 座特高压塔 + 双回线路 + 变电站 + 远方城市 ================= */
   var exportGrp = new THREE.Group(); scene.add(exportGrp);
+  var exportSign = null;   // 外送指示牌：只有 2025 年显示数值
   var exportSparks = [];
   (function () {
     pad(2, -25, 16, 22, 0xff9a3c, 0.07);
@@ -1175,9 +1176,9 @@
     cityTag.position.set(2, 5.4, -44);
     exportGrp.add(cityTag);
     // 指示牌（数值读数据层）
-    var sign = makeLabel('外送省外 ' + fmt(D.exportInfo.value2021, 2) + ' 亿千瓦时', '#ffcf7a', 0.32);
-    sign.position.set(2, 13.6, -25);
-    exportGrp.add(sign);
+    exportSign = makeLabel('外送省外 · 该年未发布', '#ffcf7a', 0.32);
+    exportSign.position.set(2, 13.6, -25);
+    exportGrp.add(exportSign);
     register(sub, { kind: 'export' });
     register(towers[1].group, { kind: 'export' });
   })();
@@ -1304,6 +1305,15 @@
     drawLabel(industry.label, '工业园 ' + fmt(sh[1], 1) + '%', '#c3b6ff');
     drawLabel(resident.label, '居民区 ' + fmt(sh[3], 1) + '%', '#dbe6f7');
     drawLabel(guian.label, '贵安 · 算力 ' + fmt(D.guian.eflops, 2) + ' EFLOPS', '#7ff3de');
+    // 外送电量：官方只发布 2025 年全年值，其余年份不显示数值
+    if (exportSign) {
+      var y = String(f.key);
+      if (y === '2025') {
+        drawLabel(exportSign, '外送省外 ' + fmt(D.exportInfo.value2025, 1) + ' 亿千瓦时', '#ffcf7a');
+      } else {
+        drawLabel(exportSign, '外送省外 · 该年未发布', '#8fa0b8');
+      }
+    }
   }
 
   /* ---------------- 拾取 ---------------- */
@@ -1344,18 +1354,20 @@
       });
     } else if (p.kind === 'export') {
       var e = D.exportInfo;
+      var rowList = [
+        ['2025 年外送电量（全年）', fmt(e.value2025, 1) + ' 亿千瓦时（' + e.note2025 + '）'],
+        ['2021 年外送电量（全年）', fmt(e.value2021, 2) + ' 亿千瓦时（' + e.note2021 + '）'],
+        ['“十四五”累计外送', '约 ' + e.decade + ' 亿度'],
+        ['黔电送粤 2023（全年）', fmt(e.qdy2023.value, 1) + ' 亿千瓦时（+' + e.qdy2023.growth + '%）'],
+        ['黔电送粤 2024（截至12-18）', fmt(e.qdy2024.progress, 1) + ' 亿千瓦时'],
+        ['通道', '西电东送 · 黔电送粤（贵州→广东）']
+      ];
       showCard({
         title: '外送省外 · 特高压走廊',
-        rows: [
-          ['2021 年外送电量', fmt(e.value2021, 2) + ' 亿千瓦时（' + e.note2021 + '）'],
-          ['“十四五”累计外送', '约 ' + e.decade + ' 亿度'],
-          ['黔电送粤 2023（全年）', fmt(e.qdy2023.value, 1) + ' 亿千瓦时（+' + e.qdy2023.growth + '%）'],
-          ['黔电送粤 2024（截至12-18）', fmt(e.qdy2024.progress, 1) + ' 亿千瓦时'],
-          ['黔电送粤 2024（全年）', fmt(e.qdy2024.full, 1) + ' 亿千瓦时'],
-          ['通道', '西电东送 · 黔电送粤（贵州→广东）']
-        ],
-        note: '贵州是电力净输出省，用电量≠发电量；外送电量与省内用电分属不同统计口径。黔电送粤两口径并列、时点注明。',
-        src: 'S01 省能源局；S07/S33 十四五发布会；S03 省发改委计划报告（2023 黔电送粤）；S31/S32 省能源局（2024 两口径一手）'
+        rows: rowList,
+        note: '图中仅在 2025 年标注外送总量——其余年份官方未发布"外送省外"全年值（2023、2024 只有黔电送粤的分项或区间值）。'
+          + '贵州是电力净输出省，用电量≠发电量；外送电量与省内用电分属不同口径。',
+        src: 'S46《贵州电业》2026年第1期（2025 外送 748.2）；S18 省能源局（2021）；S07/S33 十四五发布会；S31/S32 省能源局（2024 黔电送粤）'
       });
     } else if (p.kind === 'load') {
       if (p.key === 'guian') {

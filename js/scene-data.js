@@ -124,6 +124,7 @@ window.SCENE_DATA = {
 
   exportInfo: {
     value2021: 664.37, note2021: '同比 −10.5%', decade: 3300,
+    value2025: 748.2, note2025: '较十三五末 +32.3%',
     qdy2023: { value: 401.3, growth: 35.1 },
     qdy2024: { progress: 400.1, full: 407.3 }
   },

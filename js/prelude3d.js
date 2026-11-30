@@ -557,7 +557,6 @@
   var BGM_VOL = 0.55;        // 目标音量
   var BGM_OFFSET = 0;        // 从第几秒开始放（想跳到副歌可改，如 62）
   var BGM_FADE_IN = 1.8;     // 淡入秒数
-  var BGM_FADE_OUT = 4.2;    // 淡出秒数（在 T.end 之前这段时间里渐弱到 0）
   var bgmMuted = false;      // 用户手动静音
   var toastTimer = null;
 
@@ -608,31 +607,15 @@
     if (!bgm) return;
     try { bgm.pause(); } catch (e) {}
   }
-  // 快速淡出（提前进沙盘时用），时间到后停住
-  function bgmQuickFade(sec) {
-    if (!bgm || bgm.paused) return;
-    var v0 = bgm.volume, t0 = performance.now(), dur = sec * 1000;
-    (function step() {
-      var k = (performance.now() - t0) / dur;
-      if (k >= 1) { bgmStop(); return; }
-      try { bgm.volume = v0 * (1 - k); } catch (e) {}
-      requestAnimationFrame(step);
-    })();
-  }
-  // 音量随时间轴：淡入 → 保持 → 结尾缓慢淡出
+  // 音量：只做淡入，之后保持（音乐贯穿全片，进入沙盘后继续放）
   function bgmVolumeAt(t) {
     if (!started || stopped) return 0;
-    var fi = smooth(t / BGM_FADE_IN);
-    var fo = 1 - smooth((t - (T.end - BGM_FADE_OUT)) / BGM_FADE_OUT);
-    return BGM_VOL * Math.max(0, Math.min(fi, fo));
+    return BGM_VOL * smooth(t / BGM_FADE_IN);
   }
   function bgmSync(t) {
     if (!bgm || !bgm.src) return;
     if (bgmMuted) return;
-    var v = bgmVolumeAt(t);
-    // 即使被浏览器暂停也要把音量摆好，避免“恢复了但没声”
-    try { bgm.volume = v; } catch (e) {}
-    if (!bgm.paused && v <= 0.001 && t > T.end - 0.4) bgmStop();   // 淡化到底后停住
+    try { bgm.volume = bgmVolumeAt(t); } catch (e) {}
   }
 
   if (qs.noglow) ground.visible = false;
@@ -951,7 +934,6 @@
   function enterSandbox(e) {
     if (e) e.preventDefault();
     if (sbHost) return;
-    bgmQuickFade(0.8);                   // 提前点进沙盘：0.8 秒内淡出
     if (!window.SANDBOX_HTML) {          // 兜底：bundle 没起来就走跳转
       location.href = 'sandbox/index3d.html?y=2025';
       return;
