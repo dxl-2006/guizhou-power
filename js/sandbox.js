@@ -1265,6 +1265,7 @@
   function frameAt(i) { return D.frames[Math.round(i)] || D.frames[0]; }
   function sharesAt(i) {
     var f0 = frameAt(i);
+    if (f0.shares) return f0.shares.slice();
     if (f0.loadOfficial && f0.load) return f0.load.map(function (l) { return l.share; });
     var A = D.anchors.A, B = D.anchors.B;
     var t = Math.max(0, Math.min(1, (i - A.index) / (B.index - A.index)));
@@ -1366,7 +1367,8 @@
         title: '外送省外 · 特高压走廊',
         rows: rowList,
         note: '图中仅在 2025 年标注外送总量——其余年份官方未发布"外送省外"全年值（2023、2024 只有黔电送粤的分项或区间值）。'
-          + '贵州是电力净输出省，用电量≠发电量；外送电量与省内用电分属不同口径。',
+          + '贵州是电力净输出省，用电量≠发电量；外送电量与省内用电分属不同口径。'
+          + '另：2021 年值取自省能源局（全口径）、2025 年值取自行业协会（行业统计），两者发布主体与统计边界不同，两个同比分别来自各自口径，不可互相推基期、不可连算跨年增速。',
         src: 'S46《贵州电业》2026年第1期（2025 外送 748.2）；S18 省能源局（2021）；S07/S33 十四五发布会；S31/S32 省能源局（2024 黔电送粤）'
       });
     } else if (p.kind === 'load') {
@@ -1398,13 +1400,13 @@
         rows.unshift(['用电量', fmt(f.load[i].value, 2) + ' 亿千瓦时']);
         rows.push(['同比 / 结构', f.load[i].note]);
       } else {
-        rows.push(['说明', '该年分产业绝对值未逐年发布']);
+        rows.push(['说明', '该年分产业绝对值官方仅部分发布，其余为插值示意']);
         if (f.extra) f.extra.forEach(function (x) { rows.push(x); });
       }
       showCard({
         title: names2[i],
         rows: rows,
-        note: f.loadOfficial ? f.load[i].note : '体块占比由 2021 与 2026 上半年两个官方锚点线性插值，仅用于结构变化的视觉对照，不作为该年官方分产业数据引用。',
+        note: f.loadOfficial ? f.load[i].note : '体块占比：2023、2024 年三产/工业取官方绝对值反算，其余分项与 2025 年由 2022 年与 2026 上半年两个官方锚点线性插值，仅用于结构变化的视觉对照，不作为该年官方分产业数据引用。',
         src: f.source
       });
     }

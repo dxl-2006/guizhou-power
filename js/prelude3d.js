@@ -739,7 +739,7 @@
       var diveFade = 1 - smooth((t - (T.dive - 0.25)) / 0.6);
       totalEl.style.opacity = Math.min(1, tp * 3) * diveFade;
       totalSubEl.textContent = tp >= 0.999
-        ? '+' + D.province.yoy + '% · 7 市州已单列 ' + D.cities.reduce(function (s, c) { return s + (c.value || 0); }, 0).toFixed(2) + ' 亿千瓦时'
+        ? '+' + D.province.yoy + '% · 9 市中 7 市已单列（口径不一，不可相加）'
         : '';
       totalEl._anchor = totalEl._anchor || new THREE.Vector3();
       totalEl._anchor.set(hubPos.x, hubH + hgt + 1.05, hubPos.z);
